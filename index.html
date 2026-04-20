@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aiden3DRenderer | Interactive 3D Playground</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gray: {
+                            850: '#1f2937',
+                            900: '#111827',
+                            950: '#0B0F19',
+                        },
+                        primary: {
+                            400: '#34d399',
+                            500: '#10b981',
+                            600: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- PrismJS (Code Highlighting) Theme: Okaidia -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-okaidia.min.css" rel="stylesheet" />
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #0B0F19;
+            color: #f3f4f6;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #34d399 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(59, 130, 246, 0.1) 100%);
+        }
+
+        .code-container pre {
+            margin: 0 !important;
+            border-radius: 0 0 0.5rem 0.5rem !important;
+            background: #1e293b !important;
+            border: 1px solid #334155;
+            border-top: none;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0F19; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569; 
+        }
+
+        .glass-nav {
+            background: rgba(11, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-card {
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+            border-color: rgba(52, 211, 153, 0.3);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-primary-500 selection:text-white">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-cube text-primary-400 text-xl"></i>
+                    <span class="font-bold text-xl tracking-tight">Aiden3DRenderer</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#features" class="hover:text-primary-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Features</a>
+                        <a href="#gallery" class="hover:text-primary-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Gallery</a>
+                        <a href="#code" class="hover:text-primary-400 px-3 py-2 rounded-md text-sm font-medium transition-colors">Examples</a>
+                        <a href="https://github.com/AidenKielby/3D-mesh-Renderer" target="_blank" class="bg-gray-800 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center gap-2 border border-gray-700">
+                            <i class="fa-brands fa-github"></i> GitHub
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <div class="relative pt-32 pb-20 sm:pt-40 sm:pb-24 overflow-hidden">
+        <!-- Abstract background elements -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary-500/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-500/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gray-800/50 border border-gray-700 text-sm text-gray-300 mb-8">
+                <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse"></span>
+                Interactive 3D graphics in Python
+            </div>
+            
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
+                Learn Math & Shaders <br />
+                <span class="gradient-text">From First Principles</span>
+            </h1>
+            
+            <p class="mt-4 max-w-2xl text-xl text-gray-400 mx-auto mb-10">
+                No graphics background required. If you can write basic Python, you can build and understand 3D scenes, mathematical surfaces, and GLSL shaders here.
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 mb-12">
+                <!-- Terminal Copy Block -->
+                <div class="flex items-center bg-gray-900 border border-gray-700 rounded-lg p-1 w-full sm:w-auto shadow-xl">
+                    <span class="text-gray-500 font-mono pl-4 select-none">$</span>
+                    <input type="text" value="pip install aiden3drenderer" readonly class="bg-transparent text-gray-200 font-mono px-3 py-2 outline-none w-64 sm:w-56 selection:bg-gray-700" id="install-cmd">
+                    <button onclick="copyInstallCmd()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2 rounded-md transition-colors flex items-center gap-2 border border-gray-700 group" id="copy-btn">
+                        <i class="fa-regular fa-copy group-hover:text-primary-400 transition-colors"></i>
+                        <span id="copy-text">Copy</span>
+                    </button>
+                </div>
+                
+                <a href="#code" class="text-gray-300 hover:text-white px-6 py-3 font-medium transition-colors flex items-center gap-2">
+                    View Examples <i class="fa-solid fa-arrow-down text-sm"></i>
+                </a>
+            </div>
+
+            <!-- Badges -->
+            <div class="flex flex-wrap justify-center gap-3 opacity-70 hover:opacity-100 transition-opacity">
+                <img src="https://img.shields.io/pypi/v/aiden3drenderer?color=10b981&style=flat-square" alt="PyPI version">
+                <img src="https://img.shields.io/pypi/pyversions/aiden3drenderer?style=flat-square" alt="Python Versions">
+                <img src="https://img.shields.io/github/stars/AidenKielby/3D-mesh-Renderer?style=social" alt="GitHub stars">
+                <img src="https://img.shields.io/github/last-commit/AidenKielby/3D-mesh-Renderer?style=flat-square" alt="Last Commit">
+            </div>
+        </div>
+    </div>
+
+    <!-- Target Audience / Features -->
+    <section id="features" class="py-20 bg-gray-900/50 border-y border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Who is this for?</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Built from scratch for education. The projection pipeline is implemented manually so you can read and understand exactly how 3D works.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="feature-card bg-gray-850 p-8 rounded-2xl border border-gray-800">
+                    <div class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-lg flex items-center justify-center text-xl mb-6">
+                        <i class="fa-solid fa-square-root-variable"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Math & CS Students</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Visualize complex 3D functions and surfaces by writing a single Python function. See your math come to life instantly.</p>
+                </div>
+                <!-- Card 2 -->
+                <div class="feature-card bg-gray-850 p-8 rounded-2xl border border-gray-800">
+                    <div class="w-12 h-12 bg-yellow-500/20 text-yellow-400 rounded-lg flex items-center justify-center text-xl mb-6">
+                        <i class="fa-brands fa-python"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Python Learners</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Tired of terminal output? Get instant visual feedback. Tweak loops, variables, and matrices to see how they affect a 3D scene.</p>
+                </div>
+                <!-- Card 3 -->
+                <div class="feature-card bg-gray-850 p-8 rounded-2xl border border-gray-800">
+                    <div class="w-12 h-12 bg-primary-500/20 text-primary-400 rounded-lg flex items-center justify-center text-xl mb-6">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3">Aspiring Graphics Devs</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed">Write your first GLSL compute shaders with a plug-and-play setup. Skip the heavy engine boilerplate and focus on the GPU code.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">Gallery</h2>
+                <a href="https://github.com/AidenKielby/3D-mesh-Renderer#gallery" target="_blank" class="text-primary-400 hover:text-primary-300 text-sm font-medium">View all on GitHub &rarr;</a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                <!-- Using aesthetic placeholders mimicking the dark theme since local assets aren't available -->
+                <div class="group relative rounded-xl overflow-hidden border border-gray-800 bg-gray-900 aspect-video">
+                    <img src="https://placehold.co/800x450/1e293b/34d399?text=Ripple+Surface+Animation" alt="Ripple Surface" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300" onerror="this.src='https://via.placeholder.com/800x450/1e293b/34d399?text=Ripple+Surface'">
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gray-950 to-transparent p-6 pt-12">
+                        <p class="font-bold text-lg">Ripple Surface</p>
+                        <p class="text-sm text-gray-400">Mathematical procedural generation</p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden border border-gray-800 bg-gray-900 aspect-video">
+                    <img src="https://placehold.co/800x450/1e293b/60a5fa?text=Animated+Spiral" alt="Turning Spiral" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300" onerror="this.src='https://via.placeholder.com/800x450/1e293b/60a5fa?text=Animated+Spiral'">
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gray-950 to-transparent p-6 pt-12">
+                        <p class="font-bold text-lg">Animated Spiral</p>
+                        <p class="text-sm text-gray-400">Trigonometry in motion</p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden border border-gray-800 bg-gray-900 aspect-video">
+                    <img src="https://placehold.co/800x450/1e293b/f472b6?text=Physics+Playground" alt="Physics Demo" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300" onerror="this.src='https://via.placeholder.com/800x450/1e293b/f472b6?text=Physics+Playground'">
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gray-950 to-transparent p-6 pt-12">
+                        <p class="font-bold text-lg">Physics Playground</p>
+                        <p class="text-sm text-gray-400">Collisions & Gravity</p>
+                    </div>
+                </div>
+
+                <div class="group relative rounded-xl overflow-hidden border border-gray-800 bg-gray-900 aspect-video">
+                    <img src="https://placehold.co/800x450/1e293b/a78bfa?text=Rasterized+Skull" alt="Rasterized Skull" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300" onerror="this.src='https://via.placeholder.com/800x450/1e293b/a78bfa?text=Rasterized+Skull'">
+                    <div class="absolute bottom-0 inset-x-0 bg-gradient-to-t from-gray-950 to-transparent p-6 pt-12">
+                        <p class="font-bold text-lg">Rasterized Skull</p>
+                        <p class="text-sm text-gray-400">OBJ Loading & Skyboxes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Examples Section -->
+    <section id="code" class="py-20 bg-gray-900/50 border-t border-gray-800 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">Pick Your Path</h2>
+                <p class="text-gray-400">See how easy it is to render shapes or write shaders.</p>
+            </div>
+
+            <!-- Code Tabs UI -->
+            <div class="max-w-4xl mx-auto bg-gray-850 rounded-xl border border-gray-700 shadow-2xl overflow-hidden">
+                <!-- Tab Headers -->
+                <div class="flex border-b border-gray-700 overflow-x-auto hide-scrollbar bg-gray-900">
+                    <button class="tab-btn active px-6 py-4 text-sm font-medium border-b-2 border-primary-500 text-primary-400 bg-gray-800/50" onclick="switchTab(event, 'tab-quickstart')">
+                        <i class="fa-solid fa-rocket mr-2"></i> Quick Start
+                    </button>
+                    <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200 hover:bg-gray-800/30" onclick="switchTab(event, 'tab-math')">
+                        <i class="fa-solid fa-chart-area mr-2"></i> Math Surface
+                    </button>
+                    <button class="tab-btn px-6 py-4 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-gray-200 hover:bg-gray-800/30" onclick="switchTab(event, 'tab-shader')">
+                        <i class="fa-solid fa-bolt mr-2"></i> GLSL Shader
+                    </button>
+                </div>
+
+                <!-- Tab Content: Quick Start -->
+                <div id="tab-quickstart" class="tab-content block p-0 code-container">
+<pre><code class="language-python">from aiden3drenderer import Renderer3D, renderer_type
+
+# 1. Initialize the engine
+renderer = Renderer3D()
+
+# 2. Choose how to render (MESH, POLYGON_FILL, or RASTERIZE)
+renderer.render_type = renderer_type.POLYGON_FILL
+
+# 3. Open the window and start the loop
+renderer.run()
+</code></pre>
+                </div>
+
+                <!-- Tab Content: Math Surface -->
+                <div id="tab-math" class="tab-content hidden p-0 code-container">
+<pre><code class="language-python">import math
+from aiden3drenderer import register_shape
+
+# Visualizing an animated ripple surface
+@register_shape("Ripple", is_animated=True, color=(150, 180, 255))
+def ripple(grid_size=48, frame=0):
+    matrix = []
+    half = grid_size / 2
+    for i in range(grid_size):
+        row = []
+        for j in range(grid_size):
+            # Normalize coordinates
+            x = (i - half) / (grid_size / 8)
+            y = (j - half) / (grid_size / 8)
+            
+            # Distance from center
+            r = math.hypot(x, y) + 1e-6
+            
+            # The math function (Z height)
+            z = math.sin(3.0 * r - frame * 0.12) / (1.0 + r)
+            
+            row.append((x, z, y))
+        matrix.append(row)
+    return matrix
+</code></pre>
+                </div>
+
+                <!-- Tab Content: GLSL Shader -->
+                <div id="tab-shader" class="tab-content hidden p-0 code-container">
+<pre><code class="language-python">from aiden3drenderer import CustomShader
+
+# Step 1: Write raw GLSL
+shader_src = """#version 430
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(std430, binding = 0) buffer pixels { vec4 data[]; };
+uniform uint width;
+uniform float time;
+
+void main(){
+  uint x = gl_GlobalInvocationID.x;
+  uint y = gl_GlobalInvocationID.y;
+  uint idx = y * width + x;
+  float u = float(x) / float(width);
+  data[idx] = vec4(u, 0.5 + 0.5*sin(time + u*10.0), 0.25, 1.0);
+}
+"""
+
+# Step 2: Dispatch from Python
+cs = CustomShader(shader_src, context=renderer.ctx)
+cs.set_buffer("pixels", renderer.width * renderer.height, element_size=16)
+cs.write_to_uniform("width", renderer.width)
+cs.write_to_uniform("time", 0.0)
+
+# Run compute groups
+groups_x = (renderer.width + 7) // 8
+groups_y = (renderer.height + 7) // 8
+cs.compute_shader.run(groups_x, groups_y, 1)
+
+# Retrieve data
+pixels = cs.read_from_buffer("pixels", renderer.width * renderer.height, element_type="vec4")
+</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Controls / Info Grid -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <!-- Controls -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-gamepad text-primary-400"></i> Built-in Controls
+                    </h3>
+                    <div class="bg-gray-850 rounded-xl p-6 border border-gray-800">
+                        <div class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">W/A/S/D</div>
+                            <div class="text-white">Move Camera</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">Space / L-Shift</div>
+                            <div class="text-white">Move Up / Down</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">L-Ctrl</div>
+                            <div class="text-white">Speed Boost</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">Right Click Drag</div>
+                            <div class="text-white">Look Around</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">Scroll Wheel</div>
+                            <div class="text-white">Adjust FOV</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">Keys 1-9, 0, Q, E, R</div>
+                            <div class="text-white">Toggle Terrain/Shapes</div>
+                            
+                            <div class="text-gray-400 text-right pr-4 border-r border-gray-700">Esc</div>
+                            <div class="text-white">Pause Menu</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API Reference Summary -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 flex items-center gap-2">
+                        <i class="fa-solid fa-code text-primary-400"></i> Render Modes
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="bg-gray-850 p-4 rounded-xl border border-gray-800 flex items-start gap-4">
+                            <div class="bg-gray-800 p-2 rounded-lg text-gray-400 mt-1"><i class="fa-solid fa-border-all"></i></div>
+                            <div>
+                                <h4 class="font-bold font-mono text-primary-400">renderer_type.MESH</h4>
+                                <p class="text-sm text-gray-400 mt-1">Wireframe rendering. Perfect for seeing the underlying geometry and structure of mathematical surfaces.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-850 p-4 rounded-xl border border-gray-800 flex items-start gap-4">
+                            <div class="bg-gray-800 p-2 rounded-lg text-gray-400 mt-1"><i class="fa-solid fa-draw-polygon"></i></div>
+                            <div>
+                                <h4 class="font-bold font-mono text-primary-400">renderer_type.POLYGON_FILL</h4>
+                                <p class="text-sm text-gray-400 mt-1">Solid color filling based on depth and simple lighting rules. Great for clean, stylized looks.</p>
+                            </div>
+                        </div>
+                        <div class="bg-gray-850 p-4 rounded-xl border border-gray-800 flex items-start gap-4">
+                            <div class="bg-gray-800 p-2 rounded-lg text-gray-400 mt-1"><i class="fa-solid fa-layer-group"></i></div>
+                            <div>
+                                <h4 class="font-bold font-mono text-primary-400">renderer_type.RASTERIZE</h4>
+                                <p class="text-sm text-gray-400 mt-1">Full pipeline with Compute Shaders (requires OpenGL 4.3+). Supports textures, skyboxes, heat maps, and depth views.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-gray-800 bg-gray-950 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-cube text-primary-400 text-xl"></i>
+                <span class="font-bold text-xl tracking-tight">Aiden3DRenderer</span>
+            </div>
+            
+            <div class="text-gray-500 text-sm text-center md:text-left">
+                Created by Aiden. Licensed under <a href="https://github.com/AidenKielby/3D-mesh-Renderer/blob/main/LICENSE" class="text-primary-400 hover:underline">Apache 2.0</a>.<br>
+                Powered by pygame, numpy, moderngl.
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <a href="https://github.com/AidenKielby/3D-mesh-Renderer" target="_blank" class="text-gray-400 hover:text-white transition-colors text-2xl">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+                <a href="https://pypi.org/project/aiden3drenderer/" target="_blank" class="text-gray-400 hover:text-white transition-colors text-2xl">
+                    <i class="fa-brands fa-python"></i>
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <!-- Prism JS core and languages -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-c.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-glsl.min.js"></script>
+    
+    <script>
+        // Custom Copy Command Logic
+        function copyInstallCmd() {
+            const copyText = document.getElementById("install-cmd");
+            const btnText = document.getElementById("copy-text");
+            const icon = document.querySelector("#copy-btn i");
+            
+            // Select text
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // Mobile
+            
+            // Try modern clipboard API, fallback to execCommand
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(copyText.value);
+                } else {
+                    document.execCommand("copy");
+                }
+                
+                // Visual feedback
+                btnText.innerText = "Copied!";
+                icon.className = "fa-solid fa-check text-primary-400";
+                
+                setTimeout(() => {
+                    btnText.innerText = "Copy";
+                    icon.className = "fa-regular fa-copy group-hover:text-primary-400 transition-colors";
+                }, 2000);
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+            }
+            
+            // Deselect
+            window.getSelection().removeAllRanges();
+        }
+
+        // Tab Switching Logic
+        function switchTab(event, tabId) {
+            // Hide all contents
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.add('hidden');
+                content.classList.remove('block');
+            });
+
+            // Reset all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => {
+                btn.classList.remove('border-primary-500', 'text-primary-400', 'bg-gray-800/50');
+                btn.classList.add('border-transparent', 'text-gray-400');
+            });
+
+            // Show selected content
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            // Highlight active button
+            const activeBtn = event.currentTarget;
+            activeBtn.classList.remove('border-transparent', 'text-gray-400');
+            activeBtn.classList.add('border-primary-500', 'text-primary-400', 'bg-gray-800/50');
+        }
+
+        // Add scrolled class to nav for deeper blur/border on scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 10) {
+                nav.classList.add('shadow-lg');
+            } else {
+                nav.classList.remove('shadow-lg');
+            }
+        });
+    </script>
+</body>
+</html>
